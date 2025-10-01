@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ASCII Code Converter with Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 500px;
+      text-align: center;
+    }
+    input, textarea, button {
+      padding: 10px;
+      width: 90%;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button.logout {
+      background: #f44336;
+      margin-top: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+    th {
+      background: #eee;
+    }
+    .hidden {
+      display: none;
+    }
+    .welcome {
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage" class="container">
+    <h2>Student Login</h2>
+    <input type="email" id="emailInput" placeholder="Enter your student email">
+    <button onclick="authenticate()">Login</button>
+    <p id="loginError" style="color:red;"></p>
+  </div>  <!-- Converter Page -->  <div id="converterPage" class="container hidden">
+    <h2>ASCII Code Converter</h2>
+    <p id="welcomeMsg" class="welcome"></p><input type="text" id="asciiInput" placeholder="Enter text..." oninput="convert()">
+
+<table>
+  <thead>
+    <tr>
+      <th>Char</th>
+      <th>Decimal</th>
+      <th>Binary</th>
+      <th>Hex</th>
+      <th>Octal</th>
+    </tr>
+  </thead>
+  <tbody id="output"></tbody>
+</table>
+
+<h3>Binary to ASCII</h3>
+<textarea id="binaryInput" placeholder="Enter binary codes separated by spaces (e.g., 01001000 01101001)" oninput="binaryToAscii()"></textarea>
+<p><strong>Result:</strong> <span id="binaryOutput"></span></p>
+
+<h3>Hex to ASCII</h3>
+<textarea id="hexInput" placeholder="Enter hex codes separated by spaces (e.g., 48 65 6C 6C 6F)" oninput="hexToAscii()"></textarea>
+<p><strong>Result:</strong> <span id="hexOutput"></span></p>
+
+<h3>Octal to ASCII</h3>
+<textarea id="octalInput" placeholder="Enter octal codes separated by spaces (e.g., 110 145 154 154 157)" oninput="octalToAscii()"></textarea>
+<p><strong>Result:</strong> <span id="octalOutput"></span></p>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+  </div>  <script>
+    // Check if already logged in
+    window.onload = function() {
+      const savedEmail = localStorage.getItem("studentEmail");
+      if (savedEmail && savedEmail.endsWith("@umu.ac.ug")) {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("converterPage").classList.remove("hidden");
+        document.getElementById("welcomeMsg").textContent = "Welcome, " + savedEmail;
+      }
+    };
+
+    // Authentication
+    function authenticate() {
+      const email = document.getElementById("emailInput").value.trim();
+      const error = document.getElementById("loginError");
+
+      if (email.endsWith("@umu.ac.ug")) {
+        localStorage.setItem("studentEmail", email);
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("converterPage").classList.remove("hidden");
+        document.getElementById("welcomeMsg").textContent = "Welcome, " + email;
+      } else {
+        error.textContent = "Invalid email. Must use your student email (@umu.ac.ug).";
+      }
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem("studentEmail");
+      document.getElementById("converterPage").classList.add("hidden");
+      document.getElementById("loginPage").classList.remove("hidden");
+      document.getElementById("emailInput").value = "";
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("welcomeMsg").textContent = "";
+    }
+
+    // ASCII to Codes
+    function convert() {
+      const input = document.getElementById("asciiInput").value;
+      const output = document.getElementById("output");
+      output.innerHTML = "";
+
+      for (let char of input) {
+        const code = char.charCodeAt(0);
+        const binary = code.toString(2).padStart(8, '0');
+        const hex = code.toString(16).toUpperCase().padStart(2, '0');
+        const octal = code.toString(8);
+
+        output.innerHTML += `
+          <tr>
+            <td>${char}</td>
+            <td>${code}</td>
+            <td>${binary}</td>
+            <td>${hex}</td>
+            <td>${octal}</td>
+          </tr>
+        `;
+      }
+    }
+
+    // Binary to ASCII
+    function binaryToAscii() {
+      const binaryInput = document.getElementById("binaryInput").value.trim();
+      const output = document.getElementById("binaryOutput");
+
+      if (!binaryInput) {
+        output.textContent = "";
+        return;
+      }
+
+      const chars = binaryInput.split(/\s+/).map(bin => {
+        if (/^[01]+$/.test(bin)) {
+          return String.fromCharCode(parseInt(bin, 2));
+        } else {
+          return "?";
+        }
+      });
+
+      output.textContent = chars.join("");
+    }
+
+    // Hex to ASCII
+    function hexToAscii() {
+      const hexInput = document.getElementById("hexInput").value.trim();
+      const output = document.getElementById("hexOutput");
+
+      if (!hexInput) {
+        output.textContent = "";
+        return;
+      }
+
+      const chars = hexInput.split(/\s+/).map(hx => {
+        if (/^[0-9a-fA-F]+$/.test(hx)) {
+          return String.fromCharCode(parseInt(hx, 16));
+        } else {
+          return "?";
+        }
+      });
+
+      output.textContent = chars.join("");
+    }
+
+    // Octal to ASCII
+    function octalToAscii() {
+      const octalInput = document.getElementById("octalInput").value.trim();
+      const output = document.getElementById("octalOutput");
+
+      if (!octalInput) {
+        output.textContent = "";
+        return;
+      }
+
+      const chars = octalInput.split(/\s+/).map(oct => {
+        if (/^[0-7]+$/.test(oct)) {
+          return String.fromCharCode(parseInt(oct, 8));
+        } else {
+          return "?";
+        }
+      });
+
+      output.textContent = chars.join("");
+    }
+  </script></body>
+</html>
